@@ -1,0 +1,7 @@
+import LeanVerify.Refinement
+namespace LeanVerify
+#print axioms qmoosa_equality_paused_fail_closed
+#print axioms qmoosa_equality_bad_sig_fail_closed
+#print axioms qmoosa_equality_replay_rejected
+#print axioms qmoosa_equality_exec_preserves_quota
+end LeanVerify

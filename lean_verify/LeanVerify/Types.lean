@@ -1,12 +1,8 @@
+-- Grounded in qmoosa-equality (backend/auth.py, backend/db.py, backend/grants.py, backend/main.py)
 namespace LeanVerify
-
-structure Wallet where
-  balance : Nat
+def qmoosa_equalityQuotaCap : Nat := 10000
+def qmoosa_equalityEpochUnit : Nat := 100000
+inductive QmoosaEqualityStatus where
+  | verified | missingSignature | replayRejected | quotaExceeded
   deriving Repr, DecidableEq
-
-structure ProtocolState where
-  totalSupply : Nat
-  vaultBalance : Nat
-  deriving Repr, DecidableEq
-
 end LeanVerify
