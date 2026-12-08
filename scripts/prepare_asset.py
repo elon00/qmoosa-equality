@@ -1,6 +1,7 @@
 """Prepare an unsigned TESTNET ASA creation; never submits or holds keys."""
 import argparse
 from pathlib import Path
+
 from algosdk import encoding, transaction
 from algosdk.v2client.algod import AlgodClient
 

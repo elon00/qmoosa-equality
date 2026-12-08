@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[1]
 if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 
-from backend.db import DEFAULT_DB_PATH, engine, SessionLocal, GrantProposal, AuditLog, init_db
+from backend.db import DEFAULT_DB_PATH, engine, init_db
 
 BACKUP_DIR = root / "data" / "backups"
 BACKUP_DIR.mkdir(parents=True, exist_ok=True)

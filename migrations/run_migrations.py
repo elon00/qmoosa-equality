@@ -11,19 +11,18 @@ import argparse
 import sqlite3
 import sys
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 root = Path(__file__).resolve().parents[1]
 if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 
-from backend.db import DEFAULT_DB_PATH, engine, GrantStatus
+from backend.db import DEFAULT_DB_PATH, GrantStatus
 from scripts.db_backup_restore import backup_db
 
 
-def inspect_pre_migration_data(conn: sqlite3.Connection) -> Tuple[bool, List[str]]:
+def inspect_pre_migration_data(conn: sqlite3.Connection) -> tuple[bool, list[str]]:
     """Inspect existing data for data-loss risks, duplicate tx IDs, or corrupted statuses."""
-    issues: List[str] = []
+    issues: list[str] = []
 
     # Check if grant_proposals table exists
     cursor = conn.cursor()

@@ -1,7 +1,9 @@
 import unittest
+
 from men.economics import allocate, issuance_budget
 from men.integrations import request_json, require_payment_integration
 from men.pqc import encode_manifest
+
 
 class CoreTests(unittest.TestCase):
     def test_conservation(self):
