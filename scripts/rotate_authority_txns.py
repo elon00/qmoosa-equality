@@ -2,8 +2,7 @@
 Strictly zero-private-key: generates unsigned msgpack payloads for owner-controlled wallet signing.
 """
 import argparse
-import sys
-from pathlib import Path
+
 from algosdk import encoding, transaction
 from algosdk.v2client.algod import AlgodClient
 

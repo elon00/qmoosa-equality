@@ -1,8 +1,10 @@
 """Database models, connections, and relational schemas for Qmoosa Equality."""
 import datetime
 import json
+from collections.abc import Generator
 from pathlib import Path
-from typing import Generator
+
+from fastapi import HTTPException
 from sqlalchemy import (
     Column,
     DateTime,
@@ -13,9 +15,8 @@ from sqlalchemy import (
     UniqueConstraint,
     create_engine,
 )
-from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
 from starlette import status
-from fastapi import HTTPException
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)

@@ -6,7 +6,8 @@ import json
 import os
 import sys
 from pathlib import Path
-from algosdk import account, encoding, mnemonic, transaction
+
+from algosdk import account, mnemonic, transaction
 from algosdk.v2client.algod import AlgodClient
 
 DEFAULT_MAINNET_ALGOD_URL = "https://mainnet-api.algonode.cloud"

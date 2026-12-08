@@ -3,6 +3,7 @@ import json
 import urllib.request
 from urllib.parse import urlparse
 
+
 def request_json(url, body=None, key=None):
     if urlparse(url).scheme != 'https':
         raise ValueError('HTTPS required')

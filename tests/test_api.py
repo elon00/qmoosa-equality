@@ -15,18 +15,16 @@ TEMP_DB.close()
 TEST_DB_PATH = Path(TEMP_DB.name)
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB_PATH}"
 
-from backend.auth import get_authenticated_admin
-from backend.db import Base, get_db, GrantProposal, GrantSettlement, GrantStatus
-import backend.auth as auth_module
-import backend.settlement as settlement_module
+from fastapi.testclient import TestClient
+
+from backend.db import Base, GrantProposal, GrantSettlement, GrantStatus, get_db
+from backend.main import app
 from backend.settlement import (
     COMPROMISED_ADMIN_ADDR,
+    NormalizedPayment,
     build_canonical_grant_note,
     verify_settlement_evidence,
-    NormalizedPayment,
 )
-from backend.main import app
-from fastapi.testclient import TestClient
 
 test_engine = create_engine(f"sqlite:///{TEST_DB_PATH}", connect_args={"check_same_thread": False})
 TestSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
@@ -397,7 +395,7 @@ class ApiAndSettlementTests(unittest.TestCase):
 
         with patch("backend.grants.verify_settlement_evidence", return_value=mock_p1):
             res1 = self.client.patch(
-                f"/api/grants/proposals/grant-p1/disburse",
+                "/api/grants/proposals/grant-p1/disburse",
                 json={"onchain_tx_id": shared_tx_id},
                 headers=AUTH_HEADERS,
             )
@@ -405,7 +403,7 @@ class ApiAndSettlementTests(unittest.TestCase):
 
         # Attempt to disburse grant-p2 using the SAME transaction ID -> HTTP 409 Conflict
         res2 = self.client.patch(
-            f"/api/grants/proposals/grant-p2/disburse",
+            "/api/grants/proposals/grant-p2/disburse",
             json={"onchain_tx_id": shared_tx_id},
             headers=AUTH_HEADERS,
         )

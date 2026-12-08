@@ -13,6 +13,7 @@ if str(root) not in sys.path:
 from algosdk import account, mnemonic, transaction
 from algosdk.transaction import ApplicationCreateTxn, OnComplete, StateSchema
 from algosdk.v2client.algod import AlgodClient
+
 from contracts.treasury_app import compile_to_teal
 
 DEFAULT_ALGOD_URL = "https://testnet-api.algonode.cloud"

@@ -1,5 +1,4 @@
 """Tinyman AMM Liquidity & Market-Making Specification for QEQ."""
-import sys
 
 MAINNET_ASSET_ID = 3737683297
 TESTNET_ASSET_ID = 774088414

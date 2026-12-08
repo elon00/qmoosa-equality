@@ -1,11 +1,11 @@
 """Grant lifecycle and proposal management module for Qmoosa Equality."""
 import uuid
-from typing import Any, Dict, List, Optional
+
+from algosdk.encoding import is_valid_address
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from algosdk.encoding import is_valid_address
 
 from backend.auth import get_authenticated_admin
 from backend.db import (
@@ -18,7 +18,6 @@ from backend.db import (
     validate_grant_transition,
 )
 from backend.settlement import (
-    AlgorandNetwork,
     get_network_config,
     verify_settlement_evidence,
 )
@@ -76,8 +75,8 @@ class GrantDisburseRequest(BaseModel):
 
 @router.get("/proposals")
 def list_grants(
-    status_filter: Optional[str] = Query(None, alias="status"),
-    category_filter: Optional[str] = Query(None, alias="category"),
+    status_filter: str | None = Query(None, alias="status"),
+    category_filter: str | None = Query(None, alias="category"),
     db: Session = Depends(get_db),
 ):
     """List persistent grant proposals with optional filtering."""

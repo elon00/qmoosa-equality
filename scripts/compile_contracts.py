@@ -1,4 +1,3 @@
-import base64
 import sys
 from pathlib import Path
 
@@ -7,7 +6,9 @@ if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 
 from algosdk.v2client.algod import AlgodClient
+
 from contracts.treasury_app import compile_to_teal
+
 
 def main():
     print("Compiling PyTeal contracts to TEAL 8...")
