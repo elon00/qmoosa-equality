@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qmoosa Equality (QEQ) — Algorand Economic-Inclusion Protocol</title>
+  <meta name="description" content="Independent Algorand economic-inclusion platform (QEQ, Mainnet ASA 3737683297 / Testnet ASA 774088414) with transparent grant allocation, hardened backend API, and fail-closed incident release gates." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1020'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='34' fill='%2314b8a6'>Q</text></svg>" />
+  <style>
+    :root { --bg:#080d19; --card:#10182b; --sub:#0c1324; --border:#1e2b45; --text:#e8eefc; --muted:#94a3b8; --accent:#14b8a6; --ok:#34d399; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width:1040px; margin:0 auto; padding:2.5rem 1.25rem 3rem; }
+    .badge { display:inline-block; padding:.25rem .7rem; border:1px solid var(--border); border-radius:999px; font-size:.78rem; color:var(--accent); background:var(--card); margin-bottom:.9rem; }
+    h1 { font-size:clamp(1.75rem,3.6vw,2.45rem); margin:0 0 .5rem; letter-spacing:-.02em; }
+    h3 { margin:0 0 .4rem; font-size:1.02rem; }
+    p.lead { color:var(--muted); max-width:72ch; margin:0 0 1.25rem; }
+    .actions, .row, .tabs { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; }
+    .actions { margin-bottom:1.5rem; }
+    .btn { text-decoration:none; border:1px solid var(--border); background:var(--card); color:var(--text); padding:.52rem .95rem; border-radius:.5rem; font-size:.88rem; font-weight:600; cursor:pointer; }
+    .btn.primary { background:var(--accent); color:#04101f; border-color:var(--accent); }
+    .tabs { margin:1.5rem 0 1rem; border-bottom:1px solid var(--border); padding-bottom:.65rem; }
+    .tab.active { background:var(--accent); color:#04101f; border-color:var(--accent); }
+    .pane { display:none; } .pane.active { display:block; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:.9rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:.75rem; padding:1.1rem; }
+    .subcard { background:var(--sub); border:1px solid var(--border); border-radius:.6rem; padding:.8rem; }
+    .linkcard { text-decoration:none; color:var(--text); display:block; }
+    .linkcard:hover { border-color:var(--accent); }
+    .muted { color:var(--muted); font-size:.88rem; }
+    .kpi { font-size:1.15rem; font-weight:700; color:var(--ok); margin-top:.2rem; }
+    .stat { display:flex; justify-content:space-between; padding:.35rem 0; border-bottom:1px solid var(--border); font-size:.9rem; }
+    input, select { background:#060a14; color:var(--text); border:1px solid var(--border); border-radius:.5rem; padding:.5rem .7rem; font-size:.9rem; flex:1; min-width:180px; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; color:var(--ok); }
+    pre { background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.8rem; overflow-x:auto; color:var(--ok); margin:.75rem 0 0; font-size:.84rem; }
+    .cmdrow { display:flex; justify-content:space-between; align-items:center; gap:.75rem; background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.55rem .8rem; margin-top:.55rem; }
+    footer { margin-top:2.5rem; padding-top:1.1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.83rem; }
+    footer a { color:var(--accent); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="badge">Algorand ASA · pqcrypto · IR-2026-001 GATED · MIT / Apache-2.0</span>
+      <h1>qmoosa-equality</h1>
+      <p class="lead">Independent Algorand economic-inclusion platform (QEQ, Mainnet ASA 3737683297 / Testnet ASA 774088414) with transparent grant allocation, hardened backend API, and fail-closed incident release gates.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/elon00/qmoosa-equality">View Repository</a>
+        <a class="btn" href="https://github.com/elon00/qmoosa-equality/actions">CI Workflows</a>
+        <a class="btn" href="https://github.com/elon00/qmoosa-equality/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Live GitHub status">
+      <div class="card"><div class="muted">Default Branch</div><div class="kpi" id="gh-branch">main</div></div>
+      <div class="card"><div class="muted">Stars / Open Issues</div><div class="kpi" id="gh-stars">Loading...</div></div>
+      <div class="card"><div class="muted">Last Push (UTC)</div><div class="kpi" id="gh-push">Loading...</div></div>
+      <div class="card"><div class="muted">Latest CI Run</div><div class="kpi" id="gh-ci">Loading...</div></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="btn tab active" type="button" data-tab="overview">Overview</button>
+      <button class="btn tab" type="button" data-tab="tools">Interactive Tools</button>
+      <button class="btn tab" type="button" data-tab="verify">Verification &amp; Scope</button>
+    </nav>
+
+    <section class="pane active" id="pane-overview">
+      <div class="grid"><div class="card"><h3><code>backend/</code></h3><p class="muted">Hardened FastAPI service with strict on-chain Algorand settlement invariant verification.</p></div>
+<div class="card"><h3><code>contracts/</code></h3><p class="muted">PyTeal smart contracts including hardened_treasury_app.py (v2).</p></div>
+<div class="card"><h3><code>men/pqc.py</code></h3><p class="muted">Optional off-chain manifest signing backed by real pqcrypto==1.0.0 (ML-DSA-65).</p></div>
+<div class="card"><h3><code>scripts/check.py</code></h3><p class="muted">Reality Gate enforcing live Algod checks and failing closed on IR-2026-001.</p></div></div>
+    </section>
+
+    <section class="pane" id="pane-tools">
+      
+      <div class="card">
+        <h3>Live Read-Only Algorand Network Status</h3>
+        <p class="muted">Fetches directly from public AlgoNode endpoints in your browser. Strictly read-only; zero keys used.</p>
+        <div class="row">
+          <button class="btn primary" id="algo-refresh" type="button">Refresh Live Nodes</button>
+        </div>
+        <div class="grid" style="margin-top:1rem">
+          <div class="subcard"><div class="muted">Mainnet Round</div><strong id="algo-main">Loading...</strong></div>
+          <div class="subcard"><div class="muted">Testnet Round</div><strong id="algo-test">Loading...</strong></div>
+          <div class="subcard"><div class="muted">ASA 3737683297 Manager Status</div><strong id="algo-ir">Checking...</strong></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1rem">
+        <h3>Grant Allocation Preview Calculator</h3>
+        <p class="muted">Mirrors the 50% / 25% / 15% / 10% deterministic split in <code>men/</code> unit tests (display preview only, no on-chain transfer).</p>
+        <div class="row">
+          <input id="alloc-amt" type="number" min="0" step="100" value="10000" />
+          <button class="btn" id="alloc-btn" type="button">Calculate Split</button>
+        </div>
+        <div class="grid" style="margin-top:1rem" id="alloc-out"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-verify">
+      <div class="card">
+        <h3>Local Verification Commands</h3>
+        <div class="cmdrow"><code>ruff check .</code><button class="btn copybtn" type="button" data-cmd="ruff check .">Copy</button></div>
+<div class="cmdrow"><code>pytest -q</code><button class="btn copybtn" type="button" data-cmd="pytest -q">Copy</button></div>
+<div class="cmdrow"><code>python3 scripts/check.py --release</code><button class="btn copybtn" type="button" data-cmd="python3 scripts/check.py --release">Copy</button></div>
+      </div>
+      <div class="card" style="margin-top:1rem">
+        <h3>Honest Scope Notice</h3>
+        <p class="muted">RELEASE BLOCKED (IR-2026-001): Historical Algorand address TPLMGGFN... is flagged compromised and remains un-rekeyed. Owner-signed rotation, evacuation, and Hardened Treasury v2 deployment are required.</p>
+      </div>
+    </section>
+
+    <footer>
+      Maintained by <a href="https://github.com/elon00">Martin Luther (@elon00)</a> · Dual-licensed Apache-2.0 OR MIT · Strictly real data via public APIs.
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    const REPO = "qmoosa-equality";
+    for (const btn of document.querySelectorAll('.tab')) {
+      btn.addEventListener('click', () => {
+        for (const b of document.querySelectorAll('.tab')) b.classList.remove('active');
+        for (const p of document.querySelectorAll('.pane')) p.classList.remove('active');
+        btn.classList.add('active');
+        const target = document.getElementById('pane-' + btn.dataset.tab);
+        if (target) target.classList.add('active');
+      });
+    }
+    for (const btn of document.querySelectorAll('.copybtn')) {
+      btn.addEventListener('click', () => {
+        const cmd = btn.getAttribute('data-cmd') || '';
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(cmd).then(() => {
+            const prev = btn.textContent; btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = prev; }, 1200);
+          }).catch(() => {});
+        }
+      });
+    }
+    fetch('https://api.github.com/repos/elon00/' + REPO)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d) { document.getElementById('gh-stars').textContent = 'API limit'; document.getElementById('gh-push').textContent = 'See GitHub'; return; }
+        document.getElementById('gh-branch').textContent = d.default_branch || 'main';
+        document.getElementById('gh-stars').textContent = String(d.stargazers_count || 0) + ' / ' + String(d.open_issues_count || 0);
+        document.getElementById('gh-push').textContent = (d.pushed_at || '').slice(0, 10) || '—';
+      }).catch(() => {
+        document.getElementById('gh-stars').textContent = 'Unavailable';
+        document.getElementById('gh-push').textContent = 'Unavailable';
+      });
+    fetch('https://api.github.com/repos/elon00/' + REPO + '/actions/runs?branch=main&per_page=1')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        const run = d && d.workflow_runs && d.workflow_runs[0];
+        document.getElementById('gh-ci').textContent = run ? (run.conclusion || run.status) : 'None';
+      }).catch(() => {
+        document.getElementById('gh-ci').textContent = 'Unavailable';
+      });
+    
+  const COMPROMISED = 'TPLMGGFNG64LKOCKVB7ZMQH5AMSNMV4GLI7GCH4FY2XQEKSIGB77O6LCFM';
+  async function loadAlgo() {
+    const mEl = document.getElementById('algo-main');
+    const tEl = document.getElementById('algo-test');
+    const irEl = document.getElementById('algo-ir');
+    try {
+      const mr = await fetch('https://mainnet-api.algonode.cloud/v2/status');
+      mEl.textContent = mr.ok ? 'Round ' + (await mr.json())['last-round'] : 'Unavailable';
+    } catch (_) { mEl.textContent = 'Offline / blocked'; }
+    try {
+      const tr = await fetch('https://testnet-api.algonode.cloud/v2/status');
+      tEl.textContent = tr.ok ? 'Round ' + (await tr.json())['last-round'] : 'Unavailable';
+    } catch (_) { tEl.textContent = 'Offline / blocked'; }
+    try {
+      const ar = await fetch('https://mainnet-api.algonode.cloud/v2/assets/3737683297');
+      if (ar.ok) {
+        const mgr = (await ar.json()).params.manager;
+        irEl.textContent = mgr === COMPROMISED ? 'BLOCKED (compromised mgr)' : 'Rotated: ' + String(mgr).slice(0, 10) + '...';
+      } else { irEl.textContent = 'Unavailable'; }
+    } catch (_) { irEl.textContent = 'Offline / blocked'; }
+  }
+  function calcSplit() {
+    const raw = Math.max(0, Math.floor(Number(document.getElementById('alloc-amt').value) || 0));
+    const items = [
+      ['Community Grants (50%)', Math.floor(raw * 0.50)],
+      ['Social Enterprises (25%)', Math.floor(raw * 0.25)],
+      ['Public Goods (15%)', Math.floor(raw * 0.15)],
+      ['Operations (10%)', raw - Math.floor(raw * 0.50) - Math.floor(raw * 0.25) - Math.floor(raw * 0.15)],
+    ];
+    const box = document.getElementById('alloc-out');
+    box.replaceChildren();
+    for (const [label, amt] of items) {
+      const d = document.createElement('div'); d.className = 'subcard';
+      const l = document.createElement('div'); l.className = 'muted'; l.textContent = label;
+      const v = document.createElement('strong'); v.textContent = amt.toLocaleString() + ' units';
+      d.append(l, v); box.appendChild(d);
+    }
+  }
+  document.getElementById('algo-refresh').addEventListener('click', loadAlgo);
+  document.getElementById('alloc-btn').addEventListener('click', calcSplit);
+  loadAlgo(); calcSplit();
+  })();
+  </script>
+</body>
+</html>
