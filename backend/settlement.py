@@ -1,13 +1,14 @@
 """Algorand on-chain settlement normalization and verification engine for Qmoosa Equality."""
 import base64
+import os
 from dataclasses import dataclass
 from enum import Enum
-import os
-from typing import Any, Dict, List, Optional
+from typing import Any
+
+import httpx
 from algosdk.encoding import encode_address, is_valid_address
 from algosdk.v2client.algod import AlgodClient
 from fastapi import HTTPException, status
-import httpx
 
 COMPROMISED_ADMIN_ADDR = "TPLMGGFNG64LKOCKVB7ZMQH5AMSNMV4GLI7GCH4FY2XQEKSIGB77O6LCFM"
 
@@ -21,7 +22,7 @@ class AlgorandNetwork(str, Enum):
 class NetworkConfig:
     network: AlgorandNetwork
     asset_id: int
-    application_id: Optional[int]
+    application_id: int | None
     treasury_address: str
     genesis_hash: str
     algod_url: str
@@ -104,18 +105,18 @@ class NormalizedPayment:
     root_transaction_id: str
     inner_transaction_path: str
     confirmed_round: int
-    application_id: Optional[int]
+    application_id: int | None
     sender: str
     asset_id: int
     receiver: str
     amount_base_units: int
     canonical_grant_binding: str
-    rekey_to: Optional[str]
-    close_to: Optional[str]
-    clawback: Optional[str]
+    rekey_to: str | None
+    close_to: str | None
+    clawback: str | None
 
 
-def parse_address(val: Any) -> Optional[str]:
+def parse_address(val: Any) -> str | None:
     """Normalize address representation from string or raw bytes."""
     if not val:
         return None
@@ -147,9 +148,9 @@ def decode_note_bytes(raw_note_val: Any) -> str:
         raise ValueError(f"Invalid UTF-8 in note: {e}")
 
 
-def parse_indexer_transaction(tx_dict: Dict[str, Any], root_tx_id: str) -> List[NormalizedPayment]:
+def parse_indexer_transaction(tx_dict: dict[str, Any], root_tx_id: str) -> list[NormalizedPayment]:
     """Parse Indexer REST API transaction schema into NormalizedPayments."""
-    payments: List[NormalizedPayment] = []
+    payments: list[NormalizedPayment] = []
     genesis_hash = tx_dict.get("genesis-hash", "")
     confirmed_round = tx_dict.get("confirmed-round", 0)
 
@@ -220,9 +221,9 @@ def parse_indexer_transaction(tx_dict: Dict[str, Any], root_tx_id: str) -> List[
     return payments
 
 
-def parse_algod_transaction(tx_dict: Dict[str, Any], root_tx_id: str) -> List[NormalizedPayment]:
+def parse_algod_transaction(tx_dict: dict[str, Any], root_tx_id: str) -> list[NormalizedPayment]:
     """Parse Algod pending/confirmed transaction info schema into NormalizedPayments."""
-    payments: List[NormalizedPayment] = []
+    payments: list[NormalizedPayment] = []
     confirmed_round = tx_dict.get("confirmed-round", 0)
     genesis_hash = tx_dict.get("txn", {}).get("txn", {}).get("gh")
     if isinstance(genesis_hash, bytes):
@@ -363,8 +364,8 @@ def verify_settlement_evidence(
         )
 
     # Filter and validate matching payments
-    eligible_payments: List[NormalizedPayment] = []
-    rejection_reasons: List[str] = []
+    eligible_payments: list[NormalizedPayment] = []
+    rejection_reasons: list[str] = []
 
     for p in payments:
         # Check 1: Confirmed round

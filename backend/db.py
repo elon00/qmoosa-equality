@@ -1,8 +1,10 @@
 """Database models, connections, and relational schemas for Qmoosa Equality."""
 import datetime
 import json
+from collections.abc import Generator
 from pathlib import Path
-from typing import Generator
+
+from fastapi import HTTPException
 from sqlalchemy import (
     Column,
     DateTime,
@@ -13,9 +15,8 @@ from sqlalchemy import (
     UniqueConstraint,
     create_engine,
 )
-from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
 from starlette import status
-from fastapi import HTTPException
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -86,11 +87,11 @@ class GrantProposal(Base):
     status = Column(String(30), nullable=False, default=GrantStatus.SUBMITTED, index=True)
     reviewer_notes = Column(Text, nullable=True)
     onchain_tx_id = Column(String(64), nullable=True, unique=True, index=True)
-    created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc), nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.UTC), nullable=False)
     updated_at = Column(
         DateTime,
-        default=lambda: datetime.datetime.now(datetime.timezone.utc),
-        onupdate=lambda: datetime.datetime.now(datetime.timezone.utc),
+        default=lambda: datetime.datetime.now(datetime.UTC),
+        onupdate=lambda: datetime.datetime.now(datetime.UTC),
         nullable=False,
     )
 
@@ -134,7 +135,7 @@ class GrantSettlement(Base):
     receiver = Column(String(58), nullable=False)
     amount_base_units = Column(Integer, nullable=False)
     confirmed_round = Column(Integer, nullable=False)
-    verified_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc), nullable=False)
+    verified_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.UTC), nullable=False)
 
     def to_dict(self):
         return {
@@ -162,7 +163,7 @@ class AuditLog(Base):
     action = Column(String(50), nullable=False)
     actor = Column(String(100), nullable=False)
     details = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc), nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.UTC), nullable=False)
 
     def to_dict(self):
         return {

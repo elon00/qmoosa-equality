@@ -9,22 +9,23 @@ import base64
 import json
 import sys
 from pathlib import Path
-from typing import Dict, Any, Tuple
+from typing import Any
 
 root = Path(__file__).resolve().parents[1]
 if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 
 from algosdk.v2client.algod import AlgodClient
+
+from backend.settlement import COMPROMISED_ADMIN_ADDR, AlgorandNetwork
 from contracts.hardened_treasury_app import compile_hardened_teal
-from backend.settlement import COMPROMISED_ADMIN_ADDR, GENESIS_HASHES, AlgorandNetwork
 
 
 def verify_application_deployment(
     app_id: int,
     network_str: str = "testnet",
     expected_admin: str = None,
-) -> Tuple[bool, Dict[str, Any]]:
+) -> tuple[bool, dict[str, Any]]:
     """Compare deployed on-chain bytecode against compiled source bytecode."""
     net = AlgorandNetwork(network_str.lower().strip())
     algod_url = "https://mainnet-api.algonode.cloud" if net == AlgorandNetwork.MAINNET else "https://testnet-api.algonode.cloud"

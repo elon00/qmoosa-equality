@@ -7,12 +7,10 @@ Exits non-zero ONLY on genuine syntax/parse errors or Lean `sorry` stubs.
 """
 from __future__ import annotations
 
-import ast
 import datetime as dt
 import hashlib
 import json
 import re
-import sys
 from collections import Counter
 from pathlib import Path
 
@@ -109,7 +107,7 @@ def inspect() -> int:
         if p.name == "lean-toolchain":
             try:
                 lean_toolchains[rel] = p.read_text(encoding="utf-8").strip()
-            except Exception as exc:
+            except (OSError, UnicodeDecodeError) as exc:
                 errors.append({"file": rel, "kind": "encoding", "detail": str(exc)})
             continue
 
@@ -144,7 +142,7 @@ def inspect() -> int:
         try:
             text = p.read_text(encoding="utf-8")
         except UnicodeDecodeError as exc:
-            warnings.append({"file": rel, "kind": "non_utf8_source", "detail": str(exc)})
+            errors.append({"file": rel, "kind": "non_utf8_source", "detail": str(exc)})
             continue
 
         if p.suffix.lower() == ".py":
@@ -178,14 +176,14 @@ def inspect() -> int:
             sec_text = sec_path.read_text(encoding="utf-8", errors="replace")
             if PLACEHOLDER_SEC_RE.search(sec_text):
                 warnings.append({"file": "SECURITY.md", "kind": "placeholder_security_policy", "detail": "Unfilled GitHub SECURITY.md template"})
-        except Exception:
-            pass
+        except OSError as exc:
+            warnings.append({"file": "SECURITY.md", "kind": "read_error", "detail": str(exc)})
 
     # Deterministic digest over ALL inspected repository files (source + configs + docs + workflows)
     sha = hashlib.sha256()
     for f in digest_files:
         rel = f.relative_to(ROOT).as_posix()
-        sha.update(rel.encode("utf-8"))
+        sha.update(rel.encode())
         sha.update(b"\0")
         sha.update(f.read_bytes())
         sha.update(b"\0")
@@ -194,7 +192,7 @@ def inspect() -> int:
     status = "PASS" if len(errors) == 0 else "FAIL"
     report = {
         "schema": "rea-analysis-v2",
-        "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "status": status,
         "sources": len(all_sources),
         "extensions": dict(ext_counts.most_common()),

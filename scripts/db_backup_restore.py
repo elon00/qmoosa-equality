@@ -5,14 +5,14 @@ import json
 import shutil
 import sqlite3
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 
-from backend.db import DEFAULT_DB_PATH, engine, SessionLocal, GrantProposal, AuditLog, init_db
+from backend.db import DEFAULT_DB_PATH, engine, init_db
 
 BACKUP_DIR = root / "data" / "backups"
 BACKUP_DIR.mkdir(parents=True, exist_ok=True)
@@ -34,7 +34,7 @@ def backup_db() -> Path:
         print(f"Database file not found at {db_path}. Initializing empty DB first.")
         init_db()
 
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%SZ")
+    timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%SZ")
     backup_file = BACKUP_DIR / f"qmoosa_db_{timestamp}.sqlite"
 
     # Use SQLite online backup API to ensure journal/WAL consistency
