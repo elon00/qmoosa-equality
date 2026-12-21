@@ -1,4 +1,4 @@
-[tool.ruff.lint]
+[lint]
 # B008: FastAPI uses Depends(...) in route parameter defaults by design.
 # BLE001: Top-level network/RPC/DB health-probe and fallback boundaries intentionally catch broad exceptions.
 ignore = ["B008", "BLE001"]
