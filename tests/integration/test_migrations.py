@@ -9,16 +9,12 @@ from migrations.run_migrations import apply_migrations, inspect_pre_migration_da
 
 class MigrationIntegrationTests(unittest.TestCase):
     def setUp(self):
-        self.temp_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
-        self.temp_file.close()
-        self.db_path = Path(self.temp_file.name)
+        with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tf:
+            self.db_path = Path(tf.name)
 
     def tearDown(self):
         if self.db_path.exists():
-            try:
-                self.db_path.unlink()
-            except Exception:
-                pass
+            self.db_path.unlink(missing_ok=True)
 
     def test_migration_from_legacy_schema_preserves_records(self):
         """Simulate legacy database without network/asset_id columns and verify migration."""

@@ -81,8 +81,8 @@ def readiness(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
         db_ok = True
-    except Exception as e:
-        db_err = str(e)
+    except Exception:
+        db_ok = False
 
     node_errors = []
     mainnet_round = None

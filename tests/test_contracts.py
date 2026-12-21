@@ -355,10 +355,10 @@ class AVMRuntimeExecutionStatusTests(unittest.TestCase):
         try:
             res = subprocess.run(
                 ["docker", "info"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
+                capture_output=True,
                 text=True,
                 timeout=5,
+                check=False,
             )
             docker_running = (res.returncode == 0)
         except Exception:

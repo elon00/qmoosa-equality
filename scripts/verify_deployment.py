@@ -24,7 +24,7 @@ from contracts.hardened_treasury_app import compile_hardened_teal
 def verify_application_deployment(
     app_id: int,
     network_str: str = "testnet",
-    expected_admin: str = None,
+    expected_admin: str | None = None,
 ) -> tuple[bool, dict[str, Any]]:
     """Compare deployed on-chain bytecode against compiled source bytecode."""
     net = AlgorandNetwork(network_str.lower().strip())
@@ -61,7 +61,7 @@ def verify_application_deployment(
     # Calculate deployed hashes via logic.address
     from algosdk import logic
     deployed_app_hash = logic.address(deployed_app_bytes) if deployed_app_bytes else "NONE"
-    deployed_clear_hash = logic.address(deployed_clear_bytes) if deployed_clear_bytes else "NONE"
+    _ = logic.address(deployed_clear_bytes) if deployed_clear_bytes else "NONE"
 
     creator = params.get("creator", "")
     schema = params.get("global-state-schema", {})

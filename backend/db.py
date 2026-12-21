@@ -46,7 +46,7 @@ class GrantStatus:
     DISBURSED = "DISBURSED"
     CANCELLED = "CANCELLED"
 
-    ALL = {SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, DISBURSED, CANCELLED}
+    ALL = frozenset({SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, DISBURSED, CANCELLED})
 
 
 # Explicit finite-state transition table enforcing terminal states
@@ -68,7 +68,7 @@ def validate_grant_transition(current_status: str, target_status: str) -> None:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
                 f"Illegal grant state transition: '{current_status}' cannot transition to '{target_status}'. "
-                f"Allowed transitions: {sorted(list(allowed)) if allowed else 'None (Terminal state)'}."
+                f"Allowed transitions: {sorted(allowed) if allowed else 'None (Terminal state)'}."
             ),
         )
 
@@ -207,7 +207,7 @@ def record_audit(
     entity_id: str,
     action: str,
     actor: str,
-    details: dict = None,
+    details: dict | None = None,
     commit: bool = False,
 ) -> AuditLog:
     """Record an audit log entry within the caller's transaction.
@@ -233,7 +233,7 @@ def log_audit(
     entity_id: str,
     action: str,
     actor: str,
-    details: dict = None,
+    details: dict | None = None,
     commit: bool = False,
 ) -> AuditLog:
     """Backwards-compatible alias for record_audit."""

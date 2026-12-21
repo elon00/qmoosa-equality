@@ -122,9 +122,8 @@ def parse_address(val: Any) -> str | None:
         return None
     if isinstance(val, str):
         return val.strip()
-    if isinstance(val, (bytes, bytearray)):
-        if len(val) == 32:
-            return encode_address(bytes(val))
+    if isinstance(val, (bytes, bytearray)) and len(val) == 32:
+        return encode_address(bytes(val))
     return None
 
 
@@ -140,7 +139,7 @@ def decode_note_bytes(raw_note_val: Any) -> str:
     elif isinstance(raw_note_val, (bytes, bytearray)):
         raw_bytes = bytes(raw_note_val)
     else:
-        raise ValueError(f"Unsupported note type {type(raw_note_val)}")
+        raise TypeError(f"Unsupported note type {type(raw_note_val)}")
 
     try:
         return raw_bytes.decode("utf-8")
@@ -160,8 +159,8 @@ def parse_indexer_transaction(tx_dict: dict[str, Any], root_tx_id: str) -> list[
         note_str = ""
         try:
             note_str = decode_note_bytes(tx_dict.get("note"))
-        except Exception:
-            pass
+        except (ValueError, TypeError):
+            note_str = ""
 
         payments.append(
             NormalizedPayment(
@@ -192,8 +191,8 @@ def parse_indexer_transaction(tx_dict: dict[str, Any], root_tx_id: str) -> list[
             try:
                 raw_note = inner.get("note") or tx_dict.get("note")
                 note_str = decode_note_bytes(raw_note)
-            except Exception:
-                pass
+            except (ValueError, TypeError):
+                note_str = ""
 
             inner_sender = inner.get("sender")
             if not inner_sender:
@@ -234,8 +233,8 @@ def parse_algod_transaction(tx_dict: dict[str, Any], root_tx_id: str) -> list[No
         note_str = ""
         try:
             note_str = decode_note_bytes(raw_txn.get("note"))
-        except Exception:
-            pass
+        except (ValueError, TypeError):
+            note_str = ""
 
         snd = parse_address(raw_txn.get("snd"))
         arcv = parse_address(raw_txn.get("arcv"))
@@ -270,8 +269,8 @@ def parse_algod_transaction(tx_dict: dict[str, Any], root_tx_id: str) -> list[No
             try:
                 raw_note = i_txn.get("note") or raw_txn.get("note")
                 note_str = decode_note_bytes(raw_note)
-            except Exception:
-                pass
+            except (ValueError, TypeError):
+                note_str = ""
 
             snd = parse_address(i_txn.get("snd"))
             if not snd:
@@ -331,8 +330,8 @@ def verify_settlement_evidence(
             if resp.status_code == 200:
                 raw_tx = resp.json().get("transaction")
                 source = "indexer"
-    except Exception:
-        pass
+    except (httpx.HTTPError, ValueError):
+        raw_tx = None
 
     # 2. Fall back to Algod
     if not raw_tx:
@@ -343,7 +342,7 @@ def verify_settlement_evidence(
                 raw_tx = pending_info
                 source = "algod"
         except Exception:
-            pass
+            raw_tx = None
 
     if not raw_tx:
         raise HTTPException(
@@ -401,12 +400,11 @@ def verify_settlement_evidence(
             continue
 
         # Check 7: For contract payouts, verify expected application
-        if cfg.application_id and p.inner_transaction_path != "root":
-            if p.application_id and p.application_id != cfg.application_id:
-                rejection_reasons.append(
-                    f"{p.inner_transaction_path}: Originating app ID mismatch (got {p.application_id}, expected {cfg.application_id})"
-                )
-                continue
+        if cfg.application_id and p.inner_transaction_path != "root" and p.application_id and p.application_id != cfg.application_id:
+            rejection_reasons.append(
+                f"{p.inner_transaction_path}: Originating app ID mismatch (got {p.application_id}, expected {cfg.application_id})"
+            )
+            continue
 
         # Check 8: No unexpected clawback, rekey, or close-to behavior
         if p.rekey_to is not None:
