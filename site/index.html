@@ -33,7 +33,8 @@
     input, select { background:#060a14; color:var(--text); border:1px solid var(--border); border-radius:.5rem; padding:.5rem .7rem; font-size:.9rem; flex:1; min-width:180px; }
     code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; color:var(--ok); }
     pre { background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.8rem; overflow-x:auto; color:var(--ok); margin:.75rem 0 0; font-size:.84rem; }
-    .cmdrow { display:flex; justify-content:space-between; align-items:center; gap:.75rem; background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.55rem .8rem; margin-top:.55rem; }
+    .cmdrow { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; background:#060a14; border:1px solid var(--border); border-radius:.55rem; padding:.55rem .8rem; margin-top:.55rem; }
+    .cmdrow code { min-width:0; overflow-wrap:anywhere; flex:1; }
     footer { margin-top:2.5rem; padding-top:1.1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.83rem; }
     footer a { color:var(--accent); text-decoration:none; }
   </style>
@@ -53,25 +54,25 @@
 
     <section class="grid" aria-label="Live GitHub status">
       <div class="card"><div class="muted">Default Branch</div><div class="kpi" id="gh-branch">main</div></div>
-      <div class="card"><div class="muted">Stars / Open Issues</div><div class="kpi" id="gh-stars">Loading...</div></div>
-      <div class="card"><div class="muted">Last Push (UTC)</div><div class="kpi" id="gh-push">Loading...</div></div>
-      <div class="card"><div class="muted">Latest CI Run</div><div class="kpi" id="gh-ci">Loading...</div></div>
+      <div class="card"><div class="muted">Stars / Open Issues</div><div class="kpi" id="gh-stars" aria-live="polite">Loading...</div></div>
+      <div class="card"><div class="muted">Last Push (UTC)</div><div class="kpi" id="gh-push" aria-live="polite">Loading...</div></div>
+      <div class="card"><div class="muted">Latest CI Run</div><div class="kpi" id="gh-ci" aria-live="polite">Loading...</div></div>
     </section>
 
     <nav class="tabs" role="tablist">
-      <button class="btn tab active" type="button" data-tab="overview">Overview</button>
-      <button class="btn tab" type="button" data-tab="tools">Interactive Tools</button>
-      <button class="btn tab" type="button" data-tab="verify">Verification &amp; Scope</button>
+      <button class="btn tab active" id="tab-overview" role="tab" aria-controls="pane-overview" aria-selected="true" type="button" data-tab="overview">Overview</button>
+      <button class="btn tab" id="tab-tools" role="tab" aria-controls="pane-tools" aria-selected="false" type="button" data-tab="tools">Interactive Tools</button>
+      <button class="btn tab" id="tab-verify" role="tab" aria-controls="pane-verify" aria-selected="false" type="button" data-tab="verify">Verification &amp; Scope</button>
     </nav>
 
-    <section class="pane active" id="pane-overview">
+    <section class="pane active" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview">
       <div class="grid"><div class="card"><h3><code>backend/</code></h3><p class="muted">Hardened FastAPI service with strict on-chain Algorand settlement invariant verification.</p></div>
 <div class="card"><h3><code>contracts/</code></h3><p class="muted">PyTeal smart contracts including hardened_treasury_app.py (v2).</p></div>
 <div class="card"><h3><code>men/pqc.py</code></h3><p class="muted">Optional off-chain manifest signing backed by real pqcrypto==1.0.0 (ML-DSA-65).</p></div>
 <div class="card"><h3><code>scripts/check.py</code></h3><p class="muted">Reality Gate enforcing live Algod checks and failing closed on IR-2026-001.</p></div></div>
     </section>
 
-    <section class="pane" id="pane-tools">
+    <section class="pane" id="pane-tools" role="tabpanel" aria-labelledby="tab-tools">
       
       <div class="card">
         <h3>Live Read-Only Algorand Network Status</h3>
@@ -80,23 +81,24 @@
           <button class="btn primary" id="algo-refresh" type="button">Refresh Live Nodes</button>
         </div>
         <div class="grid" style="margin-top:1rem">
-          <div class="subcard"><div class="muted">Mainnet Round</div><strong id="algo-main">Loading...</strong></div>
-          <div class="subcard"><div class="muted">Testnet Round</div><strong id="algo-test">Loading...</strong></div>
-          <div class="subcard"><div class="muted">ASA 3737683297 Manager Status</div><strong id="algo-ir">Checking...</strong></div>
+          <div class="subcard"><div class="muted">Mainnet Round</div><strong id="algo-main" aria-live="polite">Loading...</strong></div>
+          <div class="subcard"><div class="muted">Testnet Round</div><strong id="algo-test" aria-live="polite">Loading...</strong></div>
+          <div class="subcard"><div class="muted">ASA 3737683297 Manager Status</div><strong id="algo-ir" aria-live="polite">Checking...</strong></div>
         </div>
       </div>
       <div class="card" style="margin-top:1rem">
         <h3>Grant Allocation Preview Calculator</h3>
         <p class="muted">Mirrors the 50% / 25% / 15% / 10% deterministic split in <code>men/</code> unit tests (display preview only, no on-chain transfer).</p>
         <div class="row">
+          <label for="alloc-amt" class="muted">Total units</label>
           <input id="alloc-amt" type="number" min="0" step="100" value="10000" />
           <button class="btn" id="alloc-btn" type="button">Calculate Split</button>
         </div>
-        <div class="grid" style="margin-top:1rem" id="alloc-out"></div>
+        <div class="grid" style="margin-top:1rem" id="alloc-out" aria-live="polite"></div>
       </div>
     </section>
 
-    <section class="pane" id="pane-verify">
+    <section class="pane" id="pane-verify" role="tabpanel" aria-labelledby="tab-verify">
       <div class="card">
         <h3>Local Verification Commands</h3>
         <div class="cmdrow"><code>ruff check .</code><button class="btn copybtn" type="button" data-cmd="ruff check .">Copy</button></div>
@@ -119,9 +121,9 @@
     const REPO = "qmoosa-equality";
     for (const btn of document.querySelectorAll('.tab')) {
       btn.addEventListener('click', () => {
-        for (const b of document.querySelectorAll('.tab')) b.classList.remove('active');
+        for (const b of document.querySelectorAll('.tab')) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); }
         for (const p of document.querySelectorAll('.pane')) p.classList.remove('active');
-        btn.classList.add('active');
+        btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
         const target = document.getElementById('pane-' + btn.dataset.tab);
         if (target) target.classList.add('active');
       });
