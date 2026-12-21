@@ -10,7 +10,7 @@ class CoreTests(unittest.TestCase):
         for n in (0, 1, 99, 10000, 2**64 - 1):
             self.assertEqual(sum(allocate(n).values()), n)
     def test_distribution(self):
-        self.assertEqual(allocate(10000), dict(community_grants=5000, social_enterprises=2500, public_goods=1500, operations=1000))
+        self.assertEqual(allocate(10000), {'community_grants': 5000, 'social_enterprises': 2500, 'public_goods': 1500, 'operations': 1000})
     def test_bad_amounts(self):
         for value in (-1, True, 1.2, '3'):
             with self.assertRaises(ValueError): allocate(value)

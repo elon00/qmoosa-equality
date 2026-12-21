@@ -23,7 +23,7 @@ from scripts.verify_deployment import verify_application_deployment
 
 def run_test_module(module_path: str, name: str) -> bool:
     print(f"\n--- [RUNNING] {name} ({module_path}) ---")
-    res = subprocess.run([sys.executable, "-m", "unittest", module_path, "-v"], cwd=root)
+    res = subprocess.run([sys.executable, "-m", "unittest", module_path, "-v"], cwd=root, check=False)
     if res.returncode == 0:
         print(f"[PASS] {name} passed.")
         return True
@@ -66,10 +66,10 @@ def check_avm_runtime_status() -> bool:
     try:
         res = subprocess.run(
             ["docker", "info"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             text=True,
             timeout=5,
+            check=False,
         )
         if res.returncode == 0:
             print("[PASS] Docker daemon active. Algorand LocalNet / sandbox can be orchestrated.")
@@ -236,9 +236,8 @@ def main():
         if not run_test_module("tests/test_crypto.py", "ML-DSA-65 Cryptographic Tests"):
             failures += 1
 
-    if args.contracts or run_all:
-        if not run_test_module("tests/test_contracts.py", "Smart Contract Security Tests"):
-            failures += 1
+    if (args.contracts or run_all) and not run_test_module("tests/test_contracts.py", "Smart Contract Security Tests"):
+        failures += 1
 
     if args.api or run_all:
         if not run_test_module("tests/test_api.py", "Hardened Backend & DB Tests"):
@@ -249,9 +248,8 @@ def main():
     status_file = root / "STATUS.json"
     status_data = json.loads(status_file.read_text()) if status_file.exists() else {}
 
-    if args.onchain or run_all:
-        if not verify_onchain_state(status_data):
-            failures += 1
+    if (args.onchain or run_all) and not verify_onchain_state(status_data):
+        failures += 1
 
     if args.bytecode or run_all:
         app_id = status_data.get("application_id") or 774088598
@@ -268,9 +266,8 @@ def main():
         else:
             print(f"[PASS] App #{app_id} matches Hardened Treasury v2 bytecode.")
 
-    if args.avm:
-        if not check_avm_runtime_status():
-            print("[STATUS] AVM runtime execution status: BLOCKED")
+    if args.avm and not check_avm_runtime_status():
+        print("[STATUS] AVM runtime execution status: BLOCKED")
 
     if failures > 0:
         print(f"\n[SUMMARY] Verification finished with {failures} technical test failure(s).", file=sys.stderr)

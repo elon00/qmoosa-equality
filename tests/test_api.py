@@ -10,9 +10,8 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-TEMP_DB = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
-TEMP_DB.close()
-TEST_DB_PATH = Path(TEMP_DB.name)
+with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as _temp_db:
+    TEST_DB_PATH = Path(_temp_db.name)
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB_PATH}"
 
 from fastapi.testclient import TestClient
@@ -59,11 +58,7 @@ class ApiAndSettlementTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         Base.metadata.drop_all(bind=test_engine)
-        if TEST_DB_PATH.exists():
-            try:
-                TEST_DB_PATH.unlink()
-            except Exception:
-                pass
+        TEST_DB_PATH.unlink(missing_ok=True)
 
     def setUp(self):
         os.environ["ADMIN_API_KEY"] = TEST_ADMIN_KEY
@@ -137,7 +132,7 @@ class ApiAndSettlementTests(unittest.TestCase):
         audit_res = self.client.get(f"/api/grants/audit-logs/{grant_id}")
         self.assertEqual(audit_res.status_code, 200)
         logs = audit_res.json()["audit_logs"]
-        review_log = [l for l in logs if l["action"] == "STATUS_CHANGED"][0]
+        review_log = next(l for l in logs if l["action"] == "STATUS_CHANGED")
         self.assertEqual(review_log["actor"], "council_lead_operator_99")
         self.assertNotEqual(review_log["actor"], "malicious_spoofed_identity")
 
