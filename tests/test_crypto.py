@@ -1,6 +1,9 @@
 import unittest
+
 from pqcrypto.sign.ml_dsa_65 import keygen
+
 from men.pqc import sign_manifest, verify_manifest
+
 
 class CryptographicTests(unittest.TestCase):
     def test_real_signature_and_tampering(self):

@@ -12,22 +12,15 @@ Evaluates:
    as BLOCKED when Docker / LocalNet infrastructure is unavailable.
 """
 import base64
-import os
 import subprocess
 import unittest
-from algosdk import encoding, logic
+
+from algosdk import encoding
 from algosdk.v2client.algod import AlgodClient
+
 from contracts.hardened_treasury_app import (
-    KEY_ADMIN,
-    KEY_ASSET_ID,
-    KEY_DISPUTE_PERIOD,
-    KEY_MAX_GRANT,
-    KEY_PAUSED,
-    KEY_TOTAL_DISBURSED,
-    KEY_TOTAL_RESERVED,
     compile_hardened_teal,
 )
-from backend.settlement import COMPROMISED_ADMIN_ADDR
 
 ADMIN_ADDR = "TPLMGGFNG64LKOCKVB7ZMQH5AMSNMV4GLI7GCH4FY2XQEKSIGB77O6LCFM"
 BENEFICIARY_ADDR = "2UB5OTY6Z63V7SIQCTWBNDKEHGDXA5ZDYQCAZTGBA2VWDZUMKGF2A4RIOO"

@@ -5,22 +5,17 @@ from pyteal import (
     App,
     Approve,
     Assert,
-    AssetHolding,
     Btoi,
     Bytes,
     Cond,
     Global,
-    Gtxn,
     If,
     InnerTxnBuilder,
     Int,
     Mode,
     OnComplete,
-    Reject,
     Return,
     Seq,
-    Subroutine,
-    TealType,
     Txn,
     TxnField,
     TxnType,
@@ -146,7 +141,6 @@ def clear_state_program():
 
 
 def compile_to_teal():
-    from pyteal import Btoi  # local helper
     approval_teal = compileTeal(approval_program(), mode=Mode.Application, version=8)
     clear_teal = compileTeal(clear_state_program(), mode=Mode.Application, version=8)
     return approval_teal, clear_teal

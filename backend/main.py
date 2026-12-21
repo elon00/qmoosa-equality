@@ -5,34 +5,24 @@ and live Algorand node connectivity.
 import os
 import sys
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
+from algosdk.v2client.algod import AlgodClient
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from algosdk.v2client.algod import AlgodClient
 
 # Path setup
 root = Path(__file__).resolve().parents[1]
 if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 
-from backend.auth import (
-    get_authenticated_admin,
-    get_admin_api_key,
-    get_admin_operator_identity,
-)
 from backend.db import get_db, init_db
 from backend.grants import router as grants_router
-from backend.middleware import RequestSizeLimitMiddleware, MAX_REQUEST_BYTES
-from backend.settlement import (
-    COMPROMISED_ADMIN_ADDR,
-    get_network_config,
-    verify_settlement_evidence,
-)
+from backend.middleware import MAX_REQUEST_BYTES, RequestSizeLimitMiddleware
 from men.economics import ALLOCATION_BPS, allocate
 from men.pqc import verify_manifest
 
@@ -73,7 +63,7 @@ TESTNET_APP_ID = int(os.getenv("TESTNET_APP_ID", "774088598"))
 
 class PqcVerifyRequest(BaseModel):
     public_key_hex: str
-    document: Dict[str, Any]
+    document: dict[str, Any]
     signature_hex: str
 
 

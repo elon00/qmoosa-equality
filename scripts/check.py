@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+
 from algosdk.v2client.algod import AlgodClient
 
 root = Path(__file__).resolve().parents[1]

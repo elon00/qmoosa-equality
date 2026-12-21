@@ -37,7 +37,6 @@ from pyteal import (
     Mode,
     Not,
     OnComplete,
-    Reject,
     Return,
     Seq,
     Substring,

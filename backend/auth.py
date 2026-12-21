@@ -12,14 +12,14 @@ Security & Architectural Disclosures:
 """
 import hmac
 import os
-from typing import Optional
+
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 security = HTTPBearer(auto_error=False)
 
 
-def get_admin_api_key() -> Optional[str]:
+def get_admin_api_key() -> str | None:
     """Retrieve and sanitize ADMIN_API_KEY from environment."""
     key = os.getenv("ADMIN_API_KEY")
     if key is not None:
@@ -37,7 +37,7 @@ def get_admin_operator_identity() -> str:
 
 def get_authenticated_admin(
     request: Request,
-    creds: Optional[HTTPAuthorizationCredentials] = Depends(security),
+    creds: HTTPAuthorizationCredentials | None = Depends(security),
 ) -> str:
     """Enforce strict administrative authorization for governance actions.
 
